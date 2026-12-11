@@ -1,0 +1,24 @@
+name: Keep city-details Supabase active
+
+on:
+  schedule:
+    - cron: '17 */8 * * *' # 03:17, 11:17 и 19:17 по Москве
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  keep-alive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Make a read-only request to the approved details endpoint
+        env:
+          SUPABASE_URL: https://yzvigrtnwmkwkpmqmdzh.supabase.co
+          SUPABASE_PUBLISHABLE_KEY: sb_publishable__AIRJSDqAYUK_vxwYhXmRA_4-QzSKkR
+        run: |
+          curl --fail --silent --show-error --output /dev/null \
+            --write-out 'Supabase answered HTTP %{http_code}\n' \
+            "$SUPABASE_URL/rest/v1/details?select=id&status=eq.approved&limit=1" \
+            --header "apikey: $SUPABASE_PUBLISHABLE_KEY" \
+            --header "Authorization: Bearer $SUPABASE_PUBLISHABLE_KEY"
